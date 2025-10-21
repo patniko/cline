@@ -1,0 +1,252 @@
+CLINE TEST FRAMEWORK & COVERAGE SUMMARY
+========================================
+
+QUICK OVERVIEW
+==============
+
+Test Framework:        Mocha (primary) + VSCode Test CLI (integration) + Vitest (webview)
+Test File Count:       21 files
+Source File Count:     ~200 files
+Overall Coverage:      ~10-15% (estimated)
+Assertion Library:     should.js
+Mocking Libraries:     sinon, proxyquire
+
+TEST FILES BY MODULE
+====================
+
+Core Module (7 tests) - 11% coverage
+├── context/context-tracking/
+│   ├── ModelContextTracker.test.ts
+│   ├── FileContextTracker.test.ts
+├── context/context-management/
+│   ├── __tests__/ContextManager.test.ts
+├── assistant-message/
+│   ├── diff.test.ts (178 lines)
+│   ├── diff_edge_cases.test.ts
+│   ├── diff_edge_cases2.test.ts
+├── ignore/
+│   └── ClineIgnoreController.test.ts
+
+API Module (3 tests) - Partial coverage
+├── providers/__tests__/
+│   └── ollama.test.ts
+├── retry.test.ts (216 lines)
+└── transform/
+    └── vscode-lm-format.test.ts
+
+Services Module (0 tests) - 0% coverage *** CRITICAL GAP ***
+├── account/ClineAccountService.ts
+├── auth/ (multiple files)
+├── browser/ (multiple files)
+├── error/ErrorService.ts
+├── logging/Logger.ts
+├── telemetry/TelemetryService.ts
+├── mcp/ (multiple files)
+├── ripgrep/ (multiple files)
+├── search/ (multiple files)
+├── tree-sitter/ (multiple files)
+└── glob/list-files.ts
+
+Integrations Module (1 test)
+└── terminal/TerminalProcess.test.ts
+
+Utils Module (4 tests) - Good coverage
+├── cost.test.ts
+├── path.test.ts
+├── fs.test.ts
+└── string.test.ts (58 lines)
+
+Shared Module (2 tests)
+├── __tests__/context-mentions.test.ts
+└── array.test.ts
+
+Test Directory (3 files)
+├── extension.test.ts (91 lines)
+├── webview/chat-native.test.ts
+└── services/search/file-search.test.ts
+
+COVERAGE GAPS BY PRIORITY
+==========================
+
+HIGH PRIORITY - Zero Coverage:
+[ ] Services Module (31 files)
+    ├── [ ] ErrorService.ts
+    ├── [ ] Logger.ts
+    ├── [ ] TelemetryService.ts
+    ├── [ ] tree-sitter/ (parsing engine)
+    ├── [ ] glob/list-files.ts (file discovery)
+    ├── [ ] auth/ (authentication)
+    └── [ ] browser/ (browser integration)
+
+[ ] Core Controller Module (23+ files)
+    ├── [ ] file/ (7 files - file operations)
+    ├── [ ] account/ (3 files - account management)
+    ├── [ ] web-content/ (3 files - web handling)
+    ├── [ ] task/ (4 files - task management)
+    ├── [ ] checkpoints/ (4 files - version control)
+    └── [ ] browser/ (browser automation)
+
+MEDIUM PRIORITY - Incomplete Coverage:
+[ ] Core Storage Module (3 files)
+    ├── [ ] disk.ts
+    ├── [ ] state.ts
+    └── [ ] state-keys.ts
+
+[ ] Core Context Management (3 files)
+    ├── [ ] context-window-utils.ts
+    ├── [ ] context-error-handling.ts
+    └── [ ] ContextManager-legacy.ts
+
+[ ] Core Webview/UI Module (all files)
+    ├── [ ] webview/ (rendering)
+    ├── [ ] task/ (task UI)
+    ├── [ ] slash-commands/ (commands UI)
+    └── [ ] mentions/ (mentions UI)
+
+LOW PRIORITY - Partial Coverage:
+[ ] API Providers (missing LLM integrations)
+[ ] Integration Tests (missing MCP, browser automation)
+
+CONFIGURATION FILES
+===================
+
+.mocharc.json                          - Mocha unit test configuration
+  Pattern: src/**/__tests__/*.ts
+  Requires: ts-node/register, test/requires.ts
+  
+tsconfig.unit-test.json                - TypeScript config for unit tests
+  Module: commonjs
+  Includes: test/**/*.ts
+  
+.github/workflows/test.yml             - Main test workflow
+  - Runs unit tests via mocha
+  - Runs integration tests via vscode-test
+  - Runs webview tests via vitest
+  - Generates coverage reports (extension + webview)
+  - Posts PR comments with coverage comparison
+  
+.github/scripts/coverage_check/        - Python coverage processing scripts
+  - __main__.py (CLI interface)
+  - extraction.py (coverage extraction)
+  - github_api.py (GitHub integration)
+  - workflow.py (CI workflow orchestration)
+  
+webview-ui/package.json                - Webview test configuration
+  Framework: Vitest
+  Coverage: @vitest/coverage-v8
+  Command: npm run test:coverage
+
+TEST EXECUTION
+==============
+
+Unit Tests Only:
+  $ npm run test:unit
+  Runs: TS_NODE_PROJECT='./tsconfig.unit-test.json' mocha
+
+Integration Tests Only:
+  $ npm run test:integration
+  Runs: vscode-test
+
+All Tests:
+  $ npm run test
+  Runs: npm-run-all test:unit test:integration
+
+With Coverage:
+  $ npm run test:coverage
+  Runs: vscode-test --coverage
+  
+Webview Tests:
+  $ npm run test:webview
+  Runs: cd webview-ui && npm run test
+
+Build Before Tests:
+  $ npm run pretest
+  Runs: compile-tests + compile + lint
+
+CI Mode:
+  $ npm run test:ci
+  Runs: xvfb-run (on Linux) + test:integration
+
+TESTING LIBRARIES
+=================
+
+Mocha                  - Test framework and runner
+should.js              - BDD-style assertion library
+sinon                  - Spying, stubbing, and mocking library
+proxyquire             - Module dependency mocking
+@vscode/test-cli       - VSCode extension test runner
+@vscode/test-electron  - VSCode test executor
+Vitest                 - Modern unit test framework (webview)
+@testing-library/react - React component testing
+jsdom                  - JavaScript DOM implementation (for Vitest)
+@vitest/coverage-v8    - V8 coverage for Vitest
+
+COVERAGE MEASUREMENT
+====================
+
+Extension Code:
+  Tool: NYC (New York Code Coverage)
+  Reporter: VSCode Test CLI
+  Metrics: Lines, Branches, Functions, Statements
+  Output: Text summary in extension_coverage.txt
+  
+Webview Code:
+  Tool: V8 Coverage
+  Reporter: Vitest
+  Metrics: Lines, Branches, Functions, Statements
+  Output: Text summary in webview_coverage.txt
+  
+Comparison:
+  Base branch coverage vs. PR coverage
+  Extraction via Python scripts
+  Posted to PR as GitHub comment
+  Tracks: Lines coverage percentage
+
+RELATED FILES
+=============
+
+Configuration:
+  /home/user/cline/.mocharc.json
+  /home/user/cline/tsconfig.unit-test.json
+  /home/user/cline/tsconfig.json
+  /home/user/cline/webview-ui/package.json
+  /home/user/cline/webview-ui/vite.config.ts
+
+Test Infrastructure:
+  /home/user/cline/src/test/requires.ts          - Test setup
+  /home/user/cline/src/test/vscode-mock.ts       - VSCode mocks
+  /home/user/cline/scripts/build-tests.js        - Test build script
+  /home/user/cline/scripts/test-ci.js            - CI script
+  /home/user/cline/.github/workflows/test.yml    - Main workflow
+
+Coverage Scripts:
+  /home/user/cline/.github/scripts/coverage_check/
+    ├── __main__.py              - CLI interface
+    ├── extraction.py            - Coverage extraction
+    ├── github_api.py            - GitHub integration
+    └── workflow.py              - Workflow orchestration
+
+NEXT STEPS FOR IMPROVEMENT
+===========================
+
+1. IMMEDIATE (Quick Wins):
+   - Add tests for services/error/ErrorService.ts
+   - Add tests for services/logging/Logger.ts
+   - Add tests for core/storage/ module
+   
+2. SHORT-TERM (High Impact):
+   - Add services/ module tests (31 files, 0% coverage)
+   - Add core/controller/file/ tests (7 files)
+   - Expand context management tests
+   
+3. MEDIUM-TERM (Consistency):
+   - Add core/controller/account/ tests
+   - Add core/controller/task/ tests
+   - Add core/webview/ tests
+   
+4. LONG-TERM (Standards):
+   - Establish 60%+ coverage requirement
+   - Add coverage thresholds to CI
+   - Create test templates and examples
+   - Document testing standards
+
